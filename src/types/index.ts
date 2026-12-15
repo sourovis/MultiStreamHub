@@ -1,5 +1,9 @@
 import { Movie, TV } from "tmdb-ts/dist/types";
 
+// Local type that extends TV with the full properties from TMDB results
+// PopularTvShowResult and TopRatedTvShowResult don't include 'adult', so we extend them
+export type TvShowWithAdult = TV & { adult: boolean };
+
 export type ContentType = "movie" | "tv" | "anime";
 
 export type Params<T> = {
@@ -51,6 +55,7 @@ export type SiteConfigType = {
   queryLists: {
     movies: QueryList<Movie>[];
     tvShows: QueryList<TV>[];
+    anime: QueryList<TV>[];
   };
   themes: {
     name: "light" | "dark" | "system";

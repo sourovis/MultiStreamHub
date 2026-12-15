@@ -1,5 +1,5 @@
 import { tmdb } from "@/api/tmdb-client";
-import { SiteConfigType } from "@/types";
+import { SiteConfigType, TvShowWithAdult } from "@/types";
 import { BiSearchAlt2, BiSolidSearchAlt2 } from "react-icons/bi";
 import { GoHomeFill, GoHome } from "react-icons/go";
 import { HiComputerDesktop } from "react-icons/hi2";
@@ -12,7 +12,6 @@ import {
   IoMoon,
 } from "react-icons/io5";
 import { TbFolder, TbFolderFilled } from "react-icons/tb";
-import { FaAnime } from "react-icons/fa";
 
 export const siteConfig: SiteConfigType = {
   name: "MultiStreamHub",
@@ -110,20 +109,17 @@ export const siteConfig: SiteConfigType = {
       },
       {
         name: "Popular TV Shows",
-        // @ts-expect-error: Property 'adult' is missing in type 'PopularTvShowResult' but required in type 'TV'.
-        query: () => tmdb.tvShows.popular(),
+        query: () => tmdb.tvShows.popular() as Promise<{ page: number; results: TvShowWithAdult[]; total_results: number; total_pages: number; }>,
         param: "popular",
       },
       {
         name: "On The Air TV Shows",
-        // @ts-expect-error: Property 'adult' is missing in type 'OnTheAirResult' but required in type 'TV'.
-        query: () => tmdb.tvShows.onTheAir(),
+        query: () => tmdb.tvShows.onTheAir() as Promise<{ page: number; results: TvShowWithAdult[]; total_results: number; total_pages: number; }>,
         param: "onTheAir",
       },
       {
         name: "Top Rated TV Shows",
-        // @ts-expect-error: Property 'adult' is missing in type 'TopRatedTvShowResult' but required in type 'TV'.
-        query: () => tmdb.tvShows.topRated(),
+        query: () => tmdb.tvShows.topRated() as Promise<{ page: number; results: TvShowWithAdult[]; total_results: number; total_pages: number; }>,
         param: "topRated",
       },
     ],
@@ -140,18 +136,18 @@ export const siteConfig: SiteConfigType = {
       },
       {
         name: "Popular Anime",
-        query: () => tmdb.tvShows.popular(),
+        query: () => tmdb.tvShows.popular() as Promise<{ page: number; results: TvShowWithAdult[]; total_results: number; total_pages: number; }>,
         param: "popular",
       },
       {
         name: "Top Rated Anime",
-        query: () => tmdb.tvShows.topRated(),
+        query: () => tmdb.tvShows.topRated() as Promise<{ page: number; results: TvShowWithAdult[]; total_results: number; total_pages: number; }>,
         param: "topRated",
       },
     ],
   },
   socials: {
-    github: "https://github.com/wisnuwirayuda15/MultiStreamHub",
+    github: "https://github.com/sourovis/MultiStreamHub",
   },
 };
 

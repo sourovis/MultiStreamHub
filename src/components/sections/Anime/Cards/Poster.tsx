@@ -10,7 +10,7 @@ import Link from "next/link";
 import { useCallback } from "react";
 import { TV } from "tmdb-ts/dist/types";
 import { useLongPress } from "use-long-press";
-import TvShowHoverCard from "../TV/Cards/Hover";
+import TvShowHoverCard from "../../TV/Cards/Hover";
 
 interface AnimePosterCardProps {
   tv: TV;

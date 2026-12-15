@@ -21,6 +21,7 @@ const BookmarkButton: React.FC<BookmarkButtonProps> = ({ data, isTooltipDisabled
   const pathname = usePathname();
   const { startVibration } = useDeviceVibration();
   const { data: user, isLoading: isUserLoading } = useSupabaseUser();
+  const watchlistType = data.type === "movie" || data.type === "tv" ? data.type : "tv";
   const [isPending, startTransition] = useTransition();
   const [isSaved, setIsSaved] = useState(false);
   const [isChecking, setIsChecking] = useState(true);
@@ -35,7 +36,7 @@ const BookmarkButton: React.FC<BookmarkButtonProps> = ({ data, isTooltipDisabled
 
       setIsChecking(true);
       try {
-        const result = await checkInWatchlist(data.id, data.type);
+        const result = await checkInWatchlist(data.id, watchlistType);
         if (result.success) {
           setIsSaved(result.isInWatchlist);
         }
@@ -47,7 +48,7 @@ const BookmarkButton: React.FC<BookmarkButtonProps> = ({ data, isTooltipDisabled
     };
 
     checkWatchlistStatus();
-  }, [user, data.id, data.type]);
+  }, [user, data.id, watchlistType]);
 
   const handleBookmark = () => {
     if (!user) {
@@ -61,7 +62,7 @@ const BookmarkButton: React.FC<BookmarkButtonProps> = ({ data, isTooltipDisabled
     startTransition(async () => {
       try {
         if (isSaved) {
-          const result = await removeFromWatchlist(data.id, data.type);
+          const result = await removeFromWatchlist(data.id, watchlistType);
 
           if (result.success) {
             setIsSaved(false);
@@ -85,7 +86,7 @@ const BookmarkButton: React.FC<BookmarkButtonProps> = ({ data, isTooltipDisabled
         } else {
           const watchlistItem = {
             id: data.id,
-            type: data.type,
+            type: watchlistType,
             adult: data.adult,
             backdrop_path: data.backdrop_path,
             poster_path: data.poster_path || null,

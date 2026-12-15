@@ -7,12 +7,19 @@ import { Tabs, Tab, TabsProps } from "@heroui/react";
 
 interface ContentTypeSelectionProps extends TabsProps {
   onTypeChange?: (type: ContentType) => void;
+  showAnime?: boolean;
 }
 
-const ContentTypeSelection: React.FC<ContentTypeSelectionProps> = ({ onTypeChange, ...props }) => {
+const ContentTypeSelection: React.FC<ContentTypeSelectionProps> = ({
+  onTypeChange,
+  showAnime = true,
+  ...props
+}) => {
   const { content, setContent, resetFilters } = useDiscoverFilters();
+  const selectedContent = !showAnime && content === "anime" ? "tv" : content;
 
   const handleTabChange = (key: ContentType) => {
+    if (!showAnime && key === "anime") return;
     resetFilters();
     setContent(key);
     onTypeChange?.(key);
@@ -22,7 +29,7 @@ const ContentTypeSelection: React.FC<ContentTypeSelectionProps> = ({ onTypeChang
     <Tabs
       size="lg"
       variant="underlined"
-      selectedKey={content}
+      selectedKey={selectedContent}
       aria-label="Content Type Selection"
       color={content === "movie" ? "primary" : "warning"}
       onSelectionChange={(value) => handleTabChange(value as ContentType)}
@@ -50,15 +57,17 @@ const ContentTypeSelection: React.FC<ContentTypeSelectionProps> = ({ onTypeChang
           </div>
         }
       />
-      <Tab
-        key="anime"
-        title={
-          <div className="flex items-center space-x-2">
-            <Anime />
-            <span>Anime</span>
-          </div>
-        }
-      />
+      {showAnime && (
+        <Tab
+          key="anime"
+          title={
+            <div className="flex items-center space-x-2">
+              <Anime />
+              <span>Anime</span>
+            </div>
+          }
+        />
+      )}
     </Tabs>
   );
 };

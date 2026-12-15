@@ -31,6 +31,7 @@ const SORT_OPTIONS: { key: SortOption; label: string }[] = [
 const LibraryList = () => {
   const { ref, inViewport } = useInViewport();
   const { content } = useDiscoverFilters();
+  const libraryContentType: FilterType = content === "movie" ? "movie" : "tv";
   const { data: user, isLoading: isUserLoading } = useSupabaseUser();
   const [isPending, startTransition] = useTransition();
   const [sortOption, setSortOption] = useState<SortOption>("created_at");
@@ -38,10 +39,10 @@ const LibraryList = () => {
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, status, refetch } =
     useInfiniteQuery({
-      queryKey: ["watchlist", content, user?.id],
+      queryKey: ["watchlist", libraryContentType, user?.id],
       queryFn: async ({ pageParam = 1 }) => {
         if (!user) return { success: true, data: [], hasNextPage: false };
-        return await getWatchlist(content as FilterType, pageParam, ITEMS_PER_PAGE);
+        return await getWatchlist(libraryContentType, pageParam, ITEMS_PER_PAGE);
       },
       initialPageParam: 1,
       getNextPageParam: (lastPage, pages) => {
@@ -113,7 +114,7 @@ const LibraryList = () => {
 
   const confirmClearWatchlist = () => {
     startTransition(() => {
-      clearWatchlistMutation.mutate(content);
+      clearWatchlistMutation.mutate(libraryContentType);
     });
   };
 
@@ -134,7 +135,7 @@ const LibraryList = () => {
     <>
       <div className="relative flex flex-col items-center justify-center gap-10">
         <div className="flex w-full flex-col items-center justify-center gap-2">
-          <ContentTypeSelection className="justify-center" />
+          <ContentTypeSelection className="justify-center" showAnime={false} />
           <Select
             label="Sort by"
             size="sm"
@@ -157,7 +158,7 @@ const LibraryList = () => {
               }}
               isLoading={clearWatchlistMutation.isPending || isPending}
             >
-              Clear {content === "movie" ? "Movies" : "TV Shows"} from Watchlist
+              Clear {libraryContentType === "movie" ? "Movies" : "TV Shows"} from Watchlist
             </Button>
           )}
         </div>
@@ -166,7 +167,7 @@ const LibraryList = () => {
             size="lg"
             variant="simple"
             className="absolute-center mt-[30vh]"
-            color={content === "movie" ? "primary" : "warning"}
+            color={libraryContentType === "movie" ? "primary" : "warning"}
           />
         ) : hasItems ? (
           <>
@@ -216,7 +217,7 @@ const LibraryList = () => {
                   size="lg"
                   variant="wave"
                   label={getLoadingLabel()}
-                  color={content === "movie" ? "primary" : "warning"}
+                  color={libraryContentType === "movie" ? "primary" : "warning"}
                 />
               )}
               {!hasNextPage && !isFetchingNextPage && sortedWatchlist.length > 0 && (
@@ -229,7 +230,7 @@ const LibraryList = () => {
         ) : (
           <div className="flex h-[30vh] items-center justify-center">
             <p className="text-default-500">
-              No {content === "movie" ? "movies" : "TV shows"} in your watchlist yet.
+              No {libraryContentType === "movie" ? "movies" : "TV shows"} in your watchlist yet.
             </p>
           </div>
         )}
@@ -238,7 +239,7 @@ const LibraryList = () => {
       <BackToTopButton />
 
       <ConfirmationModal
-        title={`Clear ${content === "movie" ? "Movies" : "TV Shows"}?`}
+        title={`Clear ${libraryContentType === "movie" ? "Movies" : "TV Shows"}?`}
         isOpen={opened}
         onClose={close}
         onConfirm={confirmClearWatchlist}
@@ -246,7 +247,7 @@ const LibraryList = () => {
         isLoading={clearWatchlistMutation.isPending}
       >
         <p>
-          Are you sure you want to remove all {content === "movie" ? "movies" : "TV shows"} from
+          Are you sure you want to remove all {libraryContentType === "movie" ? "movies" : "TV shows"} from
           your watchlist? This action cannot be undone.
         </p>
         <p className="text-default-500 text-sm">
